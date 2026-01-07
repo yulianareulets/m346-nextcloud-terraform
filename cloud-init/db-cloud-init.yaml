@@ -20,4 +20,5 @@ runcmd:
     sudo mysql -uroot -p"${DB_PASS}" -e "GRANT ALL PRIVILEGES ON ${DB_NAME}.* TO '${DB_USER}'@'%'; FLUSH PRIVILEGES;"
 
     # Remote Zugriff erlauben
-    sudo sed -i
+    sudo sed -i "s/^bind-address.*/bind-address = 0.0.0.0/" /etc/mysql/mariadb.conf.d/50-server.cnf
+    sudo systemctl restart mariadb
