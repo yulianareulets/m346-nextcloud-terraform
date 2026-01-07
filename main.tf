@@ -16,8 +16,11 @@ data "aws_vpc" "default" {
   default = true
 }
 
-data "aws_subnet_ids" "default" {
-  vpc_id = data.aws_vpc.default.id
+data "aws_subnets" "default" {
+  filter {
+    name   = "vpc-id"
+    values = [data.aws_vpc.default.id]
+  }
 }
 
 # Security Group für Webserver
@@ -79,7 +82,7 @@ resource "random_password" "db_password" {
 resource "aws_instance" "db" {
   ami                    = var.ami_id
   instance_type          = var.db_instance_type
-  subnet_id              = element(data.aws_subnet_ids.default.ids, 0)
+  subnet_id = data.aws_subnets.default.ids[0]
   vpc_security_group_ids = [aws_security_group.db_sg.id]
   key_name               = var.ssh_key_name
 
@@ -98,7 +101,7 @@ resource "aws_instance" "db" {
 resource "aws_instance" "web" {
   ami                    = var.ami_id
   instance_type          = var.web_instance_type
-  subnet_id              = element(data.aws_subnet_ids.default.ids, 0)
+  subnet_id = data.aws_subnets.default.ids[0]
   vpc_security_group_ids = [aws_security_group.web_sg.id]
   key_name               = var.ssh_key_name
 
@@ -113,3 +116,4 @@ resource "aws_instance" "web" {
     Name = "nextcloud-web"
   }
 }
+
