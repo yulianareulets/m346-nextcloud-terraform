@@ -4,6 +4,7 @@ package_upgrade: true
 
 packages:
   - apache2
+  - bzip2
   - libapache2-mod-php
   - php
   - php-mysql
@@ -17,22 +18,17 @@ packages:
 
 runcmd:
   - |
-    DB_HOST="${db_host}"
-    DB_NAME="${db_name}"
-    DB_USER="${db_user}"
-    DB_PASS="${db_password}"
-
-    sudo a2enmod rewrite headers env dir mime ssl
+    a2enmod rewrite headers env dir mime ssl
 
     cd /tmp
     wget https://download.nextcloud.com/server/releases/latest.tar.bz2
     tar -xjf latest.tar.bz2
 
-    sudo rm -rf /var/www/html/*
-    sudo mv nextcloud /var/www/html/
-    sudo chown -R www-data:www-data /var/www/html/nextcloud
+    rm -rf /var/www/html/*
+    mv nextcloud /var/www/html/
+    chown -R www-data:www-data /var/www/html/nextcloud
 
-    cat <<EOF | sudo tee /etc/apache2/sites-available/000-default.conf
+    cat <<EOF | tee /etc/apache2/sites-available/000-default.conf
     <VirtualHost *:80>
         DocumentRoot /var/www/html/nextcloud
 
@@ -44,12 +40,13 @@ runcmd:
     </VirtualHost>
     EOF
 
-    sudo systemctl restart apache2
+    systemctl restart apache2
 
-    # Infos für die Installation
-    cat <<EOF | sudo tee /root/nextcloud-db-info.txt
-    DB Host: ${DB_HOST}
-    DB Name: ${DB_NAME}
-    DB User: ${DB_USER}
-    DB Passwort: ${DB_PASS}
+    # Credentials for the setup wizard, readable by root only
+    umask 077
+    cat <<EOF > /root/nextcloud-db-info.txt
+    DB Host: ${db_host}
+    DB Name: ${db_name}
+    DB User: ${db_user}
+    DB Password: ${db_password}
     EOF
